@@ -24,11 +24,11 @@ The repository provides:
 AS-DINA v2 extends the DINA framework through hierarchical modeling of item parameters and generalized MAP-EM estimation.
 
 The item-level parameterization is:
-
+$$
 \[
 g_j = \operatorname{sigmoid}(a_j)
 \]
-
+$$
 \[
 s_j = (1-g_j)\operatorname{sigmoid}(b_j)
 \]
