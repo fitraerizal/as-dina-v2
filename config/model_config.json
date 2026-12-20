@@ -1,0 +1,53 @@
+{
+  "model": "AS-DINA v2",
+  "model_type": "global",
+  "estimation": "generalized_MAP_EM",
+  "config": {
+    "n_starts": 3,
+    "max_iter": 1000,
+    "tol_posterior": 1e-06,
+    "tol_parameter": 1e-05,
+    "tol_gradient": 1e-05,
+    "stable_required": 3,
+    "max_item_iter": 500,
+    "random_state": 42,
+    "min_tau2": 1e-05,
+    "max_tau2": 25.0,
+    "monotonicity_tolerance": 1e-07,
+    "damping_attempts": 12,
+    "verbose": false,
+    "min_item_param": -15.0,
+    "max_item_param": 15.0
+  },
+  "replication_seed_override": {
+    "enabled": true,
+    "field": "random_state",
+    "value_source": "utils.model_seed(condition_id, replication)",
+    "note": "Dalam eksperimen Monte Carlo, random_state per replikasi dioverride menggunakan model_seed; 42 adalah konfigurasi dasar."
+  },
+  "convergence_criteria": {
+    "relative_posterior_change": "< 1e-6",
+    "relative_parameter_change": "< 1e-5",
+    "projected_gradient": "< 1e-5",
+    "consecutive_stable_iterations": 3
+  },
+  "optimization": {
+    "item_optimizer": "L-BFGS-B",
+    "analytic_gradients": true,
+    "damping": {
+      "enabled": true,
+      "attempts": 12,
+      "step_schedule": "rho_h = 2^(-h)",
+      "variance_interpolation": "log_scale",
+      "profile_proportions": "renormalized"
+    }
+  },
+  "source_module": {
+    "filename": "as_dina_v2.py",
+    "reported_sha256": "e4b4706701b6b7495bb630e53cd619d7d885c166853cc44078b9b0b0232401ce"
+  },
+  "notes": [
+    "Konfigurasi merekam parameter eksperimen yang dilaporkan; cocokkan kembali dengan source code final sebelum publikasi.",
+    "Gunakan seed per replikasi dari manifest, bukan hanya random_state dasar."
+  ]
+}

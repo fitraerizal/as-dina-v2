@@ -1,0 +1,36 @@
+{
+  "prior": "ASDINAPrior",
+  "parameterization": {
+    "guessing": "g_j = sigmoid(a_j)",
+    "slipping": "s_j = (1 - g_j) * sigmoid(b_j)",
+    "constraint": "0 < g_j, 0 < s_j, and g_j + s_j < 1"
+  },
+  "item_level_hierarchical_priors": {
+    "a_j_given_mu_g_tau_g2": "Normal(mu_g, tau_g2)",
+    "b_j_given_mu_s_tau_s2": "Normal(mu_s, tau_s2)"
+  },
+  "hyperpriors": {
+    "mu_g": {"distribution": "Normal", "mean": -1.0986122886681098, "variance": 2.25},
+    "mu_s": {"distribution": "Normal", "mean": -1.55814461804655, "variance": 2.25},
+    "tau_g2": {"distribution": "InverseGamma", "shape": 2.5, "scale": 3.5},
+    "tau_s2": {"distribution": "InverseGamma", "shape": 2.5, "scale": 3.5},
+    "pi": {"distribution": "Dirichlet", "concentration_per_profile": 1.05}
+  },
+  "parameter_names_as_in_code": {
+    "m_g": -1.0986122886681098,
+    "m_s": -1.55814461804655,
+    "v_g": 2.25,
+    "v_s": 2.25,
+    "A_g": 2.5,
+    "B_g": 3.5,
+    "A_s": 2.5,
+    "B_s": 3.5,
+    "delta": 1.05
+  },
+  "variance_bounds": {
+    "minimum_tau2": 1e-05,
+    "maximum_tau2": 25.0
+  },
+  "important_validation_note": "m_s mengikuti nilai aktual yang tercatat pada konstruktor prior. Komentar kode yang mengaitkannya dengan logit(0.15/(1-0.25)) tidak konsisten secara aritmetika; jangan ubah nilai ini tanpa memeriksa source dan dampaknya terhadap hasil.",
+  "runtime_evidence_limit": "Nilai default prior terdefinisi konsisten pada modul dan objek model yang sempat diperiksa, tetapi objek prior untuk seluruh 1.800 replikasi tidak tersimpan dalam CSV hasil."
+}

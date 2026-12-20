@@ -1,0 +1,71 @@
+{
+  "project": "AS-DINA v2 Monte Carlo simulation",
+  "design": {
+    "total_conditions": 18,
+    "replications_per_condition": 100,
+    "total_planned_replications": 1800,
+    "sample_sizes": [47, 70, 100],
+    "profile_distributions": ["balanced", "unbalanced_moderate"],
+    "item_quality_levels": {
+      "good": {"g": 0.1, "s": 0.1},
+      "medium": {"g": 0.2, "s": 0.2},
+      "low": {"g": 0.3, "s": 0.3}
+    },
+    "factorial_structure": "3 sample sizes x 2 profile distributions x 3 item quality levels"
+  },
+  "condition_id_mapping": [
+    {"condition_id": 1, "sample_size": 47, "profile_distribution": "balanced", "item_quality": "good"},
+    {"condition_id": 2, "sample_size": 47, "profile_distribution": "balanced", "item_quality": "medium"},
+    {"condition_id": 3, "sample_size": 47, "profile_distribution": "balanced", "item_quality": "low"},
+    {"condition_id": 4, "sample_size": 47, "profile_distribution": "unbalanced_moderate", "item_quality": "good"},
+    {"condition_id": 5, "sample_size": 47, "profile_distribution": "unbalanced_moderate", "item_quality": "medium"},
+    {"condition_id": 6, "sample_size": 47, "profile_distribution": "unbalanced_moderate", "item_quality": "low"},
+    {"condition_id": 7, "sample_size": 70, "profile_distribution": "balanced", "item_quality": "good"},
+    {"condition_id": 8, "sample_size": 70, "profile_distribution": "balanced", "item_quality": "medium"},
+    {"condition_id": 9, "sample_size": 70, "profile_distribution": "balanced", "item_quality": "low"},
+    {"condition_id": 10, "sample_size": 70, "profile_distribution": "unbalanced_moderate", "item_quality": "good"},
+    {"condition_id": 11, "sample_size": 70, "profile_distribution": "unbalanced_moderate", "item_quality": "medium"},
+    {"condition_id": 12, "sample_size": 70, "profile_distribution": "unbalanced_moderate", "item_quality": "low"},
+    {"condition_id": 13, "sample_size": 100, "profile_distribution": "balanced", "item_quality": "good"},
+    {"condition_id": 14, "sample_size": 100, "profile_distribution": "balanced", "item_quality": "medium"},
+    {"condition_id": 15, "sample_size": 100, "profile_distribution": "balanced", "item_quality": "low"},
+    {"condition_id": 16, "sample_size": 100, "profile_distribution": "unbalanced_moderate", "item_quality": "good"},
+    {"condition_id": 17, "sample_size": 100, "profile_distribution": "unbalanced_moderate", "item_quality": "medium"},
+    {"condition_id": 18, "sample_size": 100, "profile_distribution": "unbalanced_moderate", "item_quality": "low"}
+  ],
+  "q_matrix": {
+    "path": "data/q_matrix.csv",
+    "expected_shape": [24, 4],
+    "expected_values": [0, 1],
+    "status": "REQUIRED_EXTERNAL_INPUT",
+    "note": "Isi dengan Q-matrix penelitian yang benar-benar digunakan. Jangan memakai Q-matrix demonstrasi 12x3 dari simulator.py."
+  },
+  "item_parameter_generation": {
+    "method": "constant_by_item_quality",
+    "g": "repeat(item_quality_levels[item_quality].g, n_items)",
+    "s": "repeat(item_quality_levels[item_quality].s, n_items)",
+    "note": "Nilai g dan s pada setiap kondisi konstan untuk seluruh item sesuai rancangan yang tercatat. Verifikasi implementasi simulator asli sebelum mengklaim reproduksi identik."
+  },
+  "randomness": {
+    "base_seed": 20261220,
+    "condition_seed_stride": 10000,
+    "model_seed_offset": 1000000,
+    "simulator_seed_formula": "base_seed + condition_seed_stride * condition_id + replication",
+    "model_seed_formula": "simulator_seed + model_seed_offset",
+    "replication_index_start": 1,
+    "replication_index_end": 100
+  },
+  "execution_allocation": [
+    {"account_label": "account_1", "condition_ids": [1, 2, 3, 4, 5, 6], "planned_replications": 600},
+    {"account_label": "account_2", "condition_ids": [7, 8, 9, 10, 11, 12], "planned_replications": 600},
+    {"account_label": "account_3", "condition_ids": [13, 14, 15, 16, 17, 18], "planned_replications": 600}
+  ],
+  "reported_final_dataset": {
+    "filename": "AS_DINA_MC_FINAL_1800_REPLICATIONS.csv",
+    "rows": 1800,
+    "converged": 1796,
+    "not_converged": 4,
+    "dataset_sha256": "f51420675c2fbf741ea24eee384602648fbd5c25a132c192274bc7627eca65ed"
+  },
+  "reproducibility_warning": "Konfigurasi ini merekam rancangan dan metadata simulasi yang dilaporkan. Kesamaan hasil numerik memerlukan Q-matrix, urutan RNG, dan implementasi simulator yang identik dengan eksperimen asal."
+}
