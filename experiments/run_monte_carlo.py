@@ -3,6 +3,7 @@
 
 Expected repository layout:
   config/model_config.json
+  config/prior_config.json
   data/q_matrix.csv
   data/conditions.csv
   data/replication_seeds.csv
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 
-from as_dina_v2 import ASDINA, ASDINAConfig  # noqa: E402
+from as_dina_v2 import ASDINA, ASDINAConfig, ASDINAPrior  # noqa: E402
 from simulator import simulate_dina, validate_q_matrix  # noqa: E402
 from metrics import evaluate_synthetic_fit  # noqa: E402
 
@@ -41,8 +42,9 @@ def load_inputs():
     conditions_path = ROOT / "data" / "conditions.csv"
     seeds_path = ROOT / "data" / "replication_seeds.csv"
     model_config_path = ROOT / "config" / "model_config.json"
+    prior_config_path = ROOT / "config" / "prior_config.json"
 
-    for path in (q_path, conditions_path, seeds_path, model_config_path):
+    for path in (q_path, conditions_path, seeds_path, model_config_path, prior_config_path):
         if not path.is_file():
             raise FileNotFoundError(f"Berkas wajib tidak ditemukan: {path.relative_to(ROOT)}")
 
@@ -74,20 +76,41 @@ def load_inputs():
     manifest = seeds.merge(conditions, on="condition_id", how="left", validate="many_to_one")
     if manifest["sample_size"].isna().any():
         raise ValueError("Ada seed yang tidak memiliki kondisi yang cocok.")
-    return Q, conditions, manifest, json.loads(model_config_path.read_text(encoding="utf-8"))
+    model_settings = json.loads(model_config_path.read_text(encoding="utf-8"))
+    prior_document = json.loads(prior_config_path.read_text(encoding="utf-8"))
+    prior_settings = prior_document.get("parameter_names_as_in_code")
+    if not isinstance(prior_settings, dict):
+        raise ValueError(
+            "prior_config.json harus memiliki objek 'parameter_names_as_in_code'."
+        )
+
+    required_prior_fields = set(ASDINAPrior.__dataclass_fields__)
+    missing_prior_fields = required_prior_fields - set(prior_settings)
+    if missing_prior_fields:
+        raise ValueError(
+            "Parameter prior belum lengkap pada prior_config.json: "
+            f"{sorted(missing_prior_fields)}"
+        )
+
+    prior_settings = {
+        key: float(prior_settings[key]) for key in required_prior_fields
+    }
+    return Q, conditions, manifest, model_settings, prior_settings
 
 
-def make_model(model_settings: dict, seed: int) -> ASDINA:
+def make_model(model_settings: dict, prior_settings: dict, seed: int) -> ASDINA:
     settings = dict(model_settings.get("config", {}))
     # The seed manifest is authoritative for each replication.
     settings["random_state"] = int(seed)
     allowed = set(ASDINAConfig.__dataclass_fields__)
     settings = {key: value for key, value in settings.items() if key in allowed}
-    return ASDINA(config=ASDINAConfig(**settings))
+
+    prior = ASDINAPrior(**prior_settings)
+    return ASDINA(config=ASDINAConfig(**settings), prior=prior)
 
 
 def run(args):
-    Q, conditions, manifest, model_settings = load_inputs()
+    Q, conditions, manifest, model_settings, prior_settings = load_inputs()
     if args.condition_ids:
         wanted = {item.strip() for item in args.condition_ids.split(",") if item.strip()}
         manifest = manifest[manifest["condition_id"].isin(wanted)]
@@ -132,7 +155,7 @@ def run(args):
                 random_state=int(row.simulator_seed),
                 profile_distribution=str(row.profile_distribution),
             )
-            model = make_model(model_settings, int(row.model_seed))
+            model = make_model(model_settings, prior_settings, int(row.model_seed))
             model.fit(sim["X"], Q)
             result["status"] = str(model.fit_status_)
             result["converged"] = bool(model.converged_)
