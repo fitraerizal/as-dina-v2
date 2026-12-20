@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software in your research, please cite the AS-DINA v2
+  repository and the associated research publication, when available.
+type: software
+title: "AS-DINA v2: Adaptive Shrinkage DINA with Hierarchical MAP-EM"
+license: MIT

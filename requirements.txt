@@ -1,0 +1,7 @@
+# Runtime dependencies for AS-DINA v2
+# Tested with Python 3.13 in the development environment.
+# Install with: python -m pip install -r requirements.txt
+
+numpy>=1.26,<3.0
+scipy>=1.11,<2.0
+pandas>=2.1,<4.0
